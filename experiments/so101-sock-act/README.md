@@ -70,6 +70,8 @@ I’m still working on this. I’ll turn the repeated hardware trials into a cas
 
 ## Reuse the code
 
+To use the 20,000-step checkpoint without training again, see the [SO-101 inference guide](INFERENCE.md). The checkpoint download is pending.
+
 - [record_baseline.py](record_baseline.py) is the reconstructed earlier pick-and-place recorder, not the original sent-action capture script. It requires matching calibration before it will run.
 - [merge_sessions.py](merge_sessions.py) recreates the documented merge using local recordings.
 - [train_act.py](train_act.py) adapts the CPU smoke-test settings. The exact historical environment and full long-run configuration are not pinned.
