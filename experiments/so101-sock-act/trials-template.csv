@@ -1,0 +1,1 @@
+trial_id,date,checkpoint,held_out_day,held_out_sock,condition,background,lighting,sock_id,sock_color,start_pose,fold_state,camera_mapping_verified,grasp,lift,correct_placement,correct_match,complete_without_help,safety_intervention,aborted,abort_reason,notes

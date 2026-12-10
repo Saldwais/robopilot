@@ -1,47 +1,54 @@
-# SO-101 Sock Sorting — ACT Learning Experiment
+# 20,000 steps later, a sock was still a hard problem
 
-**Author:** Saleh Aldwais · November 2026  
-**Status:** Work in progress; physical task success has not been validated.
+**Saleh Aldwais · SO-101 + LeRobot ACT · Work in progress**
 
-## Goal
-Teach an SO-101 follower arm through leader–follower demonstrations to pick up socks, identify matching pairs and sort unmatched socks into a marked left-side area. The initial recording task was the simpler sock-pick-and-place primitive. Pair matching is a target, not a demonstrated capability.
+I spent five days working on one deceptively simple household task: teaching an SO-101 arm to pick up and sort socks. Every day the setup looked a little different. The background shifted. A sock lay sideways or folded differently. A different color changed what the camera saw. To me, it was the same task. To the robot, those were different inputs.
 
-## Hardware and data
-- SO-101 leader: COM3; follower: COM5; six joint positions/actions.
-- Final training camera layout (reported): camera0 = OpenCV index 2 (arm view); camera1 = index 0 (overhead).
-- Earlier recording configuration used indices 0 and 1 at 30 FPS. Do not interchange these without checking actual camera identity.
-- Merged dataset: local/socks-act-merged-20, LeRobot dataset v3.0, 20 episodes, 35,974 frames, 15 FPS, two 640 x 480 RGB video streams (H.264).
-- Source recordings: socks-sent-actions-20261122-213531-301002 and socks-sent-actions-20261122-223119-755593.
-- Action/state fields: shoulder_pan.pos, shoulder_lift.pos, elbow_flex.pos, wrist_flex.pos, wrist_roll.pos, gripper.pos.
+**What I can show today:** I recorded leader–follower demonstrations, merged 20 episodes, trained an ACT policy on my laptop CPU, and compared the 5,000- and 20,000-step checkpoints offline. Five of six action channels had lower prediction error on the recorded frames. Wrist roll got worse. The later hardware rollout ran into serial and camera issues, so I still can’t report a verified autonomous pickup or pairing rate.
 
-## Learning pipeline
-1. Verify hardware, calibration and camera ordering.
-2. Record supervised leader–follower demonstrations.
-3. Merge the two recorded sessions using the local LeRobot dataset editor.
-4. Train Action Chunking Transformer (ACT) offline using the merged dataset.
-5. Compare offline predictions with recorded joint actions.
-6. Evaluate short supervised hardware rollouts and log actual task completion.
+## The task and the setup
 
-## Repository contents
-- `record_baseline.py`: reconstructed historical recording launcher, with explicit hardware verification and configurable paths. Not the later sent-action recorder.
-- `merge_sessions.py`: portable version of the successful November 24 merge command.
-- `train_act.py`: portable launcher based on the documented 20-step CPU smoke-test command; optionally run longer training. Not a verified exact reproduction of the 5,000-step configuration.
-- `RESULTS.md`: known results, troubleshooting and next evaluation checklist.
-- `dataset_summary.json`: extracted dataset metadata summary, not the raw dataset.
-- `.gitignore`: excludes raw videos, calibration and model outputs.
+- **First skill:** Pick up a sock and place it in a marked area.
+- **Full task:** Find matching socks and group them in four taped zones on the right. Put unmatched socks in the left area. Pairing is the goal, not a demonstrated result.
+- **Hardware:** SO-101 leader and follower arms. The Windows setup used COM3 and COM5. The merged data used two 640 × 480 RGB cameras at 15 FPS and six action/state channels. Earlier camera tests used different settings. Verify camera identities against the training configuration before rollouts.
 
-## Running from the existing xleRobot workspace
-Use the same Python environment as the original LeRobot installation. The exact dependency lock and version are not yet recovered. Install the appropriate LeRobot training dependencies in an isolated environment if needed; the initial run specifically required accelerate. The original workspace had recordings under `RO 101 Leader Follower/recordings`.
+| SO-101 hardware reference | Camera mount detail |
+| --- | --- |
+| ![Cropped SO-101 arm and work mat](media/so101-arm-reference.jpg) | ![Cropped close-up of the camera mount](media/so101-camera-mount.jpg) |
 
-From that workspace, run the scripts by their full path:
-```powershell
-python <script-path>/merge_sessions.py --recordings "RO 101 Leader Follower/recordings"
-python <script-path>/train_act.py --dataset "RO 101 Leader Follower/recordings/socks-act-merged-20" --output outputs/act-socks-reproduction-test
+*These are earlier photos of my SO-101 hardware, not frames from the sock trials. Original sock-trial footage is not included in this update.*
+
+## What I ran on my laptop
+
+| Stage | What the records show |
+| --- | --- |
+| Capture and merge | Two recorded sessions merged into `local/socks-act-merged-20`: 20 episodes, 35,974 frames, two cameras. |
+| CPU smoke test | 20 ACT optimization steps, batch size 2, PyAV video decoding. The last-checkpoint symlink hit a Windows privilege error. |
+| Longer CPU training | A 5,000-step checkpoint was saved. A later continuation resumed at 17,000 steps and saved the 20,000-step checkpoint. The final logged training loss was 0.223. |
+| Offline comparison | Each checkpoint predicted one action on the same 20 evenly spaced recorded frames, resetting the policy for each frame. The frames came from the same merged dataset used for training. |
+| Physical rollout | The 20,000-step model loaded, but the rollout hit a follower-port problem and then a camera-mapping error. No verified autonomous pickup or pairing was recorded in that attempt. |
+
+[Full results and per-joint errors](RESULTS.md) · [Dataset metadata](dataset_summary.json) · [Trial log template](trials-template.csv)
+
+## What I’m testing next
+
+My working question is how much of the failure comes from the policy relying on the appearance of the scene, and how much comes from the sock changing shape or becoming harder to grasp. My five-day notes are observations, not a controlled comparison.
+
+I’ll start with a fixed camera mapping and a repeatable baseline. Then I’ll change one factor at a time: background, sock color with material and shape matched as closely as possible, or starting pose and fold. I’ll score grasp, lift, placement, and matching separately. Port and camera faults will be logged as setup failures, not counted as model-policy failures. Once I have repeated trials across held-out days and socks, I plan to write this up as a case study.
+
+## Reuse the code
+
+- [record_baseline.py](record_baseline.py) is the reconstructed earlier pick-and-place recorder, not the original sent-action capture script. It requires matching calibration before it will run.
+- [merge_sessions.py](merge_sessions.py) recreates the documented merge using local recordings.
+- [train_act.py](train_act.py) adapts the CPU smoke-test settings. The exact historical environment and full long-run configuration are not pinned.
+- [evaluate_offline.py](evaluate_offline.py) adapts the saved checkpoint-comparison code and runs without moving the robot. It needs the local dataset and checkpoints, which aren’t bundled.
+
+Use a LeRobot environment compatible with the installed dataset and policy APIs. From this directory, run:
+
+```text
+python merge_sessions.py --recordings "/path/to/recordings"
+python train_act.py --dataset "/path/to/recordings/socks-act-merged-20" --output "/path/to/new-smoke-test"
+python evaluate_offline.py --dataset "/path/to/recordings/socks-act-merged-20" --baseline "/path/to/checkpoints/005000/pretrained_model" --later "/path/to/checkpoints/020000/pretrained_model"
 ```
-If the merged dataset already exists, do not merge again. Use a new output path so earlier checkpoints are preserved. The scripts here have not been executed against the user's actual robot or environment.
 
-## Safety
-These scripts are research tools, not a validated autonomous controller. Use supervised operation only, with a clear workspace, verified calibration, reachable physical motor-power cutoff and low-risk test objects. Do not bypass position clamping or run an unvalidated policy unattended.
-
-## Publication scope
-The original local source tree, calibration, raw videos, model weights and latest in-progress run are not accessible in this upload session. The scripts are recovered/adapted from prior console records, not claimed to be the complete original source. Raw recordings and checkpoints should be reviewed for privacy and published separately with a suitable large-file or model/dataset hosting workflow. No external upload of the raw data is performed.
+Skip merging if you already have the merged dataset. The launchers do not upload training data. For physical runs, use verified calibration, a clear workspace, a reachable physical motor-power cutoff, and an operator present. The code is covered by the [RoboPilot MIT license](../../LICENSE). ACT is from [Zhao et al.](https://arxiv.org/abs/2304.13705) and the implementation used here is from [Hugging Face LeRobot](https://huggingface.co/docs/lerobot/en/act).
