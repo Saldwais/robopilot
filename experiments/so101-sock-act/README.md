@@ -2,7 +2,7 @@
 
 **Saleh Aldwais · SO-101 + LeRobot ACT · Work in progress**
 
-I spent five days working on one deceptively simple household task: teaching an SO-101 arm to pick up and sort socks. Every day the setup looked a little different. The background shifted. A sock lay sideways or folded differently. A different color changed what the camera saw. To me, it was the same task. To the robot, those were different inputs.
+I worked on one deceptively simple household task: teaching an SO-101 arm to pick up and sort socks. Between runs, the setup looked a little different. The background shifted. A sock lay sideways or folded differently. A different color changed what the camera saw. To me, it was the same task. To the robot, those were different inputs.
 
 **What I can show today:** I recorded leader–follower demonstrations, merged 20 episodes, trained an ACT policy on my laptop CPU, and compared the 5,000- and 20,000-step checkpoints offline. Five of six action channels had lower prediction error on the recorded frames. Wrist roll got worse. The later hardware rollout ran into serial and camera issues, so I still can’t report a verified autonomous pickup or pairing rate.
 
@@ -32,7 +32,7 @@ I spent five days working on one deceptively simple household task: teaching an 
 
 ## What I’m testing next
 
-My working question is how much of the failure comes from the policy relying on the appearance of the scene, and how much comes from the sock changing shape or becoming harder to grasp. My five-day notes are observations, not a controlled comparison.
+My working question is how much of the failure comes from the policy relying on the appearance of the scene, and how much comes from the sock changing shape or becoming harder to grasp. These observations don’t come from a controlled comparison.
 
 I’ll start with a fixed camera mapping and a repeatable baseline. Then I’ll change one factor at a time: background, sock color with material and shape matched as closely as possible, or starting pose and fold. I’ll score grasp, lift, placement, and matching separately. Port and camera faults will be logged as setup failures, not counted as model-policy failures. Once I have repeated trials across held-out days and socks, I plan to write this up as a case study.
 
