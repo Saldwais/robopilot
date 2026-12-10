@@ -2,7 +2,7 @@
 
 **Saleh Aldwais · SO-101 + LeRobot ACT · Work in progress**
 
-I worked on one deceptively simple household task: teaching an SO-101 arm to pick up and sort socks. Between runs, the setup looked a little different. The background shifted. A sock lay sideways or folded differently. A different color changed what the camera saw. To me, it was the same task. To the robot, those were different inputs.
+I worked on one deceptively simple household task: teaching an SO-101 arm to pick up and sort socks. The robot didn’t work reliably when I changed the scene. Moving an object in the background or shifting a piece of furniture changed what the cameras saw. So did a different floor, changing the room lights, sunlight coming in, or running in dim or dark conditions. The sock itself could be a different color, lie at a different angle, or be folded differently. It was the same task to me. It wasn’t the same input to the robot.
 
 **What I can show today:** I recorded leader–follower demonstrations, merged 20 episodes, trained an ACT policy on my laptop CPU, and compared the 5,000- and 20,000-step checkpoints offline. Five of six action channels had lower prediction error on the recorded frames. Wrist roll got worse. The later hardware rollout ran into serial and camera issues, so I still can’t report a verified autonomous pickup or pairing rate.
 
@@ -54,6 +54,7 @@ My recording folders show **45 saved sock episode entries, or 46 with a camera-t
 
 ## What didn’t
 
+- **Ordinary changes in the room were enough to make the setup unreliable in my trials.** I saw problems as objects or furniture moved, the floor changed, and lighting shifted between room lights, sunlight, and dim or dark conditions. Sock color, angle, and fold changed too. These changes sometimes happened together, so I haven’t measured how much each one contributed.
 - Every run involved reconnecting both cameras and checking the device indices. The policy expected the same two named views it trained on. Camera reconnection, device identification, and remapping were manual parts of my deployment workflow, not capabilities ACT was trained to perform. A missing or swapped feed is a setup failure, not evidence that the policy couldn’t grasp a sock.
 - The later physical rollout hit COM5 and camera-mapping issues. It didn’t produce a verified autonomous pickup or pairing result.
 - The offline comparison used 20 frames from the training dataset. It measured action prediction under familiar inputs, not the ability to recover from a missed grasp, complete a sequence, or generalize to a different background, color, or fold.
@@ -62,7 +63,7 @@ My recording folders show **45 saved sock episode entries, or 46 with a camera-t
 
 1. **A camera preflight.** Identify cameras by a stable device or physical port when available. Confirm the overhead and gripper views with a live preview, check frame size and rate against the checkpoint’s configuration, and don’t start the arm if a feed is missing or swapped.
 2. **A repeatable pickup-and-place baseline.** Keep the checkpoint, camera mounting, and table layout fixed. Log approach, grasp, lift, and placement separately before adding the matching task.
-3. **Held-out physical trials.** Test one factor at a time: background, color with the sock otherwise matched as closely as possible, or starting pose and fold. Hold out complete episodes and sock examples rather than random frames. Use the [trial log](trials-template.csv) to report successes out of attempts and list setup aborts separately from policy failures.
+3. **Held-out physical trials.** Test one factor at a time: background objects or furniture, floor, room lighting or sunlight, color with the sock otherwise matched as closely as possible, or starting pose and fold. Hold out complete episodes and sock examples rather than random frames. Use the [trial log](trials-template.csv) to report successes out of attempts and list setup aborts separately from policy failures.
 4. **Missed-grasp recovery and pair matching.** After measuring where pickup fails, test a way to detect a miss, stop safely, and retry within a fixed limit. Once single-sock pickup and placement are repeatable, test whether the robot selects the matching sock and places both in the right zone without help.
 
 I’m still working on this. I’ll turn the repeated hardware trials into a case study with representative footage when it’s available.
