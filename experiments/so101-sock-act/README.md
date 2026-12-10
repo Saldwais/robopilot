@@ -10,7 +10,19 @@ I worked on one deceptively simple household task: teaching an SO-101 arm to pic
 
 - **First skill:** Pick up a sock and place it in a marked area.
 - **Full task:** Find matching socks and group them in four taped zones on the right. Put unmatched socks in the left area. Pairing is the goal, not a demonstrated result.
-- **Hardware:** SO-101 leader and follower arms. The Windows setup used COM3 and COM5. The merged data used two 640 × 480 RGB cameras at 15 FPS and six action/state channels. Earlier camera tests used different settings. Verify camera identities against the training configuration before rollouts.
+- **Hardware:** SO-101 leader and follower arms. On Windows, the leader was COM3 and the follower was COM5.
+- **Two cameras, no third camera:** One overhead and one mounted at the gripper. The merged data used both 640 × 480 RGB streams at 15 FPS and six action/state channels.
+
+### What reconnecting the cameras exposed
+
+I had to reconnect the cameras before runs and check which physical view the computer had assigned to OpenCV device index 0, 1, or 2. A device index is what the operating system uses to open a camera. A name like `camera0` is the model’s observation key. They do not have to match.
+
+| Expected model input | Physical view | Device index in my final setup |
+| --- | --- | --- |
+| `observation.images.camera0` | Gripper-side view | 2 |
+| `observation.images.camera1` | Overhead view | 0 |
+
+Earlier recording attempts used other indices. The policy trained on the two correctly mapped feeds. Reconnecting cameras, finding the correct feed, and setting the mapping were manual pieces of the deployment setup, not capabilities the policy learned. On my later rollout, getting the camera mapping right was still a blocker even after the model loaded.
 
 | SO-101 hardware reference | Camera mount detail |
 | --- | --- |
@@ -19,6 +31,10 @@ I worked on one deceptively simple household task: teaching an SO-101 arm to pic
 *These are earlier photos of my SO-101 hardware, not frames from the sock trials. Original sock-trial footage is not included in this update.*
 
 ## What I ran on my laptop
+
+I used Astron as an assistant to organize and troubleshoot the local training. LeRobot ran ACT on my laptop CPU. I did not use a GPU or cloud training.
+
+My recording folders show **45 saved sock episode entries, or 46 with a camera-test episode**. That includes 22 in `socks-training-20`, 20 across the two sessions I merged for this ACT run, and three earlier single-episode recordings. I haven’t deduplicated entries across folders. The run described below used the merged **20-episode** dataset, not all saved episodes.
 
 | Stage | What the records show |
 | --- | --- |
@@ -31,6 +47,8 @@ I worked on one deceptively simple household task: teaching an SO-101 arm to pic
 [Full results and per-joint errors](RESULTS.md) · [Dataset metadata](dataset_summary.json) · [Trial log template](trials-template.csv)
 
 ## What I’m testing next
+
+The offline comparison asks whether the model can predict recorded motions from familiar inputs. The physical test asks whether it can recover a missed grasp, adapt to a change in what the cameras see, and finish the task. More training steps don’t settle that second question.
 
 My working question is how much of the failure comes from the policy relying on the appearance of the scene, and how much comes from the sock changing shape or becoming harder to grasp. These observations don’t come from a controlled comparison.
 
