@@ -1,4 +1,4 @@
-# 20,000 steps later, a sock was still a hard problem
+# 20,000 training steps. My robot still hasn’t paired two socks on its own.
 
 **Saleh Aldwais · SO-101 + LeRobot ACT · Work in progress**
 
