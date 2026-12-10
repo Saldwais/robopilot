@@ -46,13 +46,26 @@ My recording folders show **45 saved sock episode entries, or 46 with a camera-t
 
 [Full results and per-joint errors](RESULTS.md) · [Dataset metadata](dataset_summary.json) · [Trial log template](trials-template.csv)
 
-## What I’m testing next
+## What worked
 
-The offline comparison asks whether the model can predict recorded motions from familiar inputs. The physical test asks whether it can recover a missed grasp, adapt to a change in what the cameras see, and finish the task. More training steps don’t settle that second question.
+- The two-camera setup recorded a gripper view and an overhead view without a third device. I could train the ACT checkpoints entirely on my laptop CPU, with Astron assisting the setup and troubleshooting. No GPU or cloud training service was used.
+- The offline checkpoint comparison was repeatable on the same sampled frames and showed a mixed result. Five channels improved, while wrist roll got worse.
+- I can reuse the published tools for recording, merging, training, offline comparison, and logging the next physical trials.
 
-My working question is how much of the failure comes from the policy relying on the appearance of the scene, and how much comes from the sock changing shape or becoming harder to grasp. These observations don’t come from a controlled comparison.
+## What didn’t
 
-I’ll start with a fixed camera mapping and a repeatable baseline. Then I’ll change one factor at a time: background, sock color with material and shape matched as closely as possible, or starting pose and fold. I’ll score grasp, lift, placement, and matching separately. Port and camera faults will be logged as setup failures, not counted as model-policy failures. Once I have repeated trials across held-out days and socks, I plan to write this up as a case study.
+- Every run involved reconnecting both cameras and checking the device indices. The policy expected the same two named views it trained on. Camera reconnection, device identification, and remapping were manual parts of my deployment workflow, not capabilities ACT was trained to perform. A missing or swapped feed is a setup failure, not evidence that the policy couldn’t grasp a sock.
+- The later physical rollout hit COM5 and camera-mapping issues. It didn’t produce a verified autonomous pickup or pairing result.
+- The offline comparison used 20 frames from the training dataset. It measured action prediction under familiar inputs, not the ability to recover from a missed grasp, complete a sequence, or generalize to a different background, color, or fold.
+
+## What it still needs
+
+1. **A camera preflight.** Identify cameras by a stable device or physical port when available. Confirm the overhead and gripper views with a live preview, check frame size and rate against the checkpoint’s configuration, and don’t start the arm if a feed is missing or swapped.
+2. **A repeatable pickup-and-place baseline.** Keep the checkpoint, camera mounting, and table layout fixed. Log approach, grasp, lift, and placement separately before adding the matching task.
+3. **Held-out physical trials.** Test one factor at a time: background, color with the sock otherwise matched as closely as possible, or starting pose and fold. Hold out complete episodes and sock examples rather than random frames. Use the [trial log](trials-template.csv) to report successes out of attempts and list setup aborts separately from policy failures.
+4. **Missed-grasp recovery and pair matching.** After measuring where pickup fails, test a way to detect a miss, stop safely, and retry within a fixed limit. Once single-sock pickup and placement are repeatable, test whether the robot selects the matching sock and places both in the right zone without help.
+
+I’m still working on this. I’ll turn the repeated hardware trials into a case study with representative footage when it’s available.
 
 ## Reuse the code
 
