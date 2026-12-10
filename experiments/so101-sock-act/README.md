@@ -2,9 +2,18 @@
 
 **Saleh Aldwais · SO-101 + LeRobot ACT · Work in progress**
 
+**My main project is RoboPilot, a complete, moving curbside-bin robot prototype.** I built it to move residential bins to and from the curb. This public field note is a separate research project, not a release of the bin robot’s training. I’m keeping that training data and those checkpoints private because RoboPilot is an active startup project. [RoboPilot repository](https://github.com/Saldwais/robopilot)
+
 I worked on one deceptively simple household task: teaching an SO-101 arm to pick up and sort socks. The robot didn’t work reliably when I changed the scene. Moving an object in the background or shifting a piece of furniture changed what the cameras saw. So did a different floor, changing the room lights, sunlight coming in, or running in dim or dark conditions. The sock itself could be a different color, lie at a different angle, or be folded differently. It was the same task to me. It wasn’t the same input to the robot.
 
 **What I can show today:** I recorded leader–follower demonstrations, merged 20 episodes, trained an ACT policy on my laptop CPU, and compared the 5,000- and 20,000-step checkpoints offline. Five of six action channels had lower prediction error on the recorded frames. Wrist roll got worse. The later hardware rollout ran into serial and camera issues, so I still can’t report a verified autonomous pickup or pairing rate.
+
+## What the analysis exposed in ACT and VLM-guided control
+
+- **ACT sock experiment:** The offline progress was substantial. Elbow error fell from 17.969 to 4.967 and five of six action channels improved. Wrist-roll error increased, and predictions on recorded frames didn’t establish reliable pickup under changes in shadows, camera views, or sock poses. I logged serial and camera-mapping faults separately from policy errors.
+- **Separate VLM-guided bottle-handoff experiment:** We saw the arm take and return a bottle, but changing hand position and adding visible hands exposed weaknesses in choosing the receiving hand and following the one-arm instruction. Release timing also broke down on one attempt. These are observations of the system in that setup, not a measured error rate or a claim about all VLMs. [Bottle-handoff field notes](https://github.com/Saldwais/maker-arm-bottle-handoff/blob/main/README.md)
+
+The tests are ongoing. I’m publishing the failures alongside the progress so the next experiments can test which problems come from perception, instructions, low-level control, or hardware setup.
 
 ## The task and the setup
 
