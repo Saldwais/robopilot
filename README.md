@@ -1,8 +1,8 @@
 # RoboPilot — Saleh Aldwais
 
-[![robopilot project showcase and documented evidence](docs/marketing/project-evidence.jpg)](https://github.com/Saldwais/robopilot)
+[![robopilot project showcase and documented evidence](docs/marketing/project-evidence.jpg)](https://github.com/Saldwais/robopilot#quick-start--simulation-no-robot-needed)
 
-**[Explore the documented evidence](https://github.com/Saldwais/robopilot)** · [View original project artwork](docs/marketing/project-cover.jpg)
+**[Explore the documented evidence](https://github.com/Saldwais/robopilot#tests-and-validation)** · [View original project artwork](docs/marketing/project-cover.jpg)
 
 **Phone & Xbox Control for XLeRobot** · Prototype v0.2.0 · Author: Saleh Aldwais
 
