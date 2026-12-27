@@ -1,5 +1,7 @@
 # RoboPilot — Saleh Aldwais
 
+![robopilot marketing illustration](docs/marketing/project-cover.jpg)
+
 **Phone & Xbox Control for XLeRobot** · Prototype v0.2.0 · Author: Saleh Aldwais
 
 A local phone-friendly driving panel with three opt-in USB camera views and a relative movement map. The laptop rides on the robot and stays connected to its motor boards; the phone connects over trusted Wi-Fi. No cloud service or AI training is required.
