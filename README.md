@@ -131,3 +131,13 @@ References:
 - [LeRobot](https://github.com/huggingface/lerobot)
 
 No claims of SO-101 arm support or hardware certification are made by this prototype.
+
+## Distance and movement-map export
+
+The movement map shows the estimated distance traveled by the robot's center and its straight-line distance from the starting point. Resetting the map clears both values. Rotation in place does not add center-travel distance.
+
+Use **Save movement map** after disarming to download a JSON snapshot with units, current pose, distances, and the retained trail. The authenticated read-only endpoint is `/api/map.json`. It refuses downloads while driving is armed and does not change the controller. Only the latest 2,000 trail points are retained; `points_dropped` records how many older points were discarded. Distances include discarded points. These are relative wheel-odometry estimates, not absolute locations.
+
+## Latest verification
+
+On December 30, 2026, `python3 -m unittest discover -v` and `node --test test_gamepad.cjs test_gamepad_ui.cjs`: **52/52 tests passed**. See [verification results](validation/2026-12-30-development.md). Used simulated controllers, fixtures, and local HTTP servers. No physical robot, phone, or camera was tested, and the new download button was not exercised in a real browser.
