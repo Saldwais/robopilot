@@ -226,6 +226,13 @@ def make_handler(controller, token, hardware, cameras=None):
                     return self.respond(401, {'error': 'Open the private link printed by the launcher'})
                 if path == '/api/status':
                     return self.respond(200, dict(controller.state(), hardware=hardware, cameras=cameras.state()))
+                if path == '/api/map.json':
+                    with controller.lock:
+                        if controller.armed:
+                            return self.respond(409, {'error': 'Stop and disarm before downloading the movement map'})
+                        snapshot = controller.tracker.state()
+                    return self.respond(200, dict(schema_version=1, units=dict(position='m', heading='rad'),
+                                                  map=snapshot))
                 if path in ('/api/cameras/0.jpg', '/api/cameras/1.jpg', '/api/cameras/2.jpg'):
                     frame = cameras.snapshot(int(path.split('/')[-1][0]))
                     return self.respond(200, frame, 'image/jpeg') if frame else self.respond(503, {'error':'No fresh camera frame'})

@@ -13,6 +13,8 @@ class PathTracker:
         self.x = self.y = self.heading = 0.0
         self.previous = None
         self.points = [[0, 0]]
+        self.distance_traveled = 0.0
+        self.points_dropped = 0
         self.updated = None
         self.error = ''
     def integrate(self, raw_left, raw_right):
@@ -20,11 +22,14 @@ class PathTracker:
         dl = -raw_left * (2 * math.pi / 4096) * self.radius
         dr = raw_right * (2 * math.pi / 4096) * self.radius
         distance, angle = (dl + dr) / 2, (dr - dl) / self.wheelbase
+        self.distance_traveled += abs(distance)
         self.x += distance * math.cos(self.heading + angle / 2)
         self.y += distance * math.sin(self.heading + angle / 2)
         self.heading = (self.heading + angle + math.pi) % (2 * math.pi) - math.pi
         if math.hypot(self.x - self.points[-1][0], self.y - self.points[-1][1]) > 0.002:
             self.points.append([round(self.x, 4), round(self.y, 4)])
+            if len(self.points) > 2000:
+                self.points_dropped += len(self.points) - 2000
             self.points = self.points[-2000:]
         self.updated = time.monotonic()
         self.error = ''
@@ -39,7 +44,10 @@ class PathTracker:
                     points=self.points[:], simulated=self.simulated, error=self.error,
                     age=None if self.updated is None else round(time.monotonic() - self.updated, 1),
                     label='Simulated path · not real location' if self.simulated else 'Estimated wheel odometry · not SLAM',
-                    radius=self.radius, wheelbase=self.wheelbase)
+                    radius=self.radius, wheelbase=self.wheelbase,
+                    distance_traveled=round(self.distance_traveled, 3),
+                    distance_from_start=round(math.hypot(self.x, self.y), 3),
+                    points_dropped=self.points_dropped)
 
 class CameraManager:
     NAMES = ('Head', 'Left wrist', 'Right wrist')
